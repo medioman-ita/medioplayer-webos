@@ -18,7 +18,7 @@ I formati riproducibili dipendono dai decodificatori della TV.
 In Homebrew Channel → Impostazioni → Add repository:
 
 ```
-https://raw.githubusercontent.com/medioman-ita/cone-media-player/main/repository/apps.json
+https://raw.githubusercontent.com/medioman-ita/medioplayer-webos/main/repository/apps.json
 ```
 
 ## Pubblicare una versione
