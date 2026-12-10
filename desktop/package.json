@@ -4,7 +4,7 @@
   "version": "1.4.1",
   "description": "Lettore multimediale: file locali, DLNA, Jellyfin, Emby, Plex, WebDAV, flussi di rete",
   "author": "medioman-ita",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
