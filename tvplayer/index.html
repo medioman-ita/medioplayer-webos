@@ -2,70 +2,61 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>Cone Media Player</title>
+<title>MedioPlayer</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div id="app">
-  <!-- Barra menu stile VLC -->
-  <header id="menubar">
-    <span class="logo">▶</span>
-    <button class="menu f" data-act="mediaMenu">Media</button>
-    <button class="menu f" data-act="togglePlaylist">Playlist</button>
-    <button class="menu f" data-act="audioMenu">Audio</button>
-    <button class="menu f" data-act="videoMenu">Video</button>
-    <button class="menu f" data-act="subMenu">Sottotitoli</button>
-    <button class="menu f" data-act="speedMenu">Riproduzione</button>
-    <button class="menu f" data-act="help">Aiuto</button>
-    <span id="title">Nessun media</span>
+<div id="splash"><img src="img/logo.png" alt=""></div>
+
+<!-- Home: righe di schede come VLC per TV -->
+<section id="home" class="screen">
+  <header class="top">
+    <img class="wm" src="img/wordmark.png" alt="MedioPlayer">
+    <div class="clock" id="clock"></div>
   </header>
+  <div id="rows" class="vscroll"></div>
+</section>
 
-  <main id="stage">
-    <video id="video" playsinline></video>
-    <div id="splash"><div class="cone">▶</div><p>Premi OK su <b>Media</b> per aprire un file (MKV, MP4…) o un URL</p></div>
-    <div id="osd"></div>
-    <aside id="playlist" class="hidden">
-      <h2>Playlist</h2>
-      <ul id="plist"></ul>
-      <div class="plbtns">
-        <button class="f" data-act="openFile">+ File</button>
-        <button class="f" data-act="openUrl">+ URL</button>
-        <button class="f" data-act="clearPl">Svuota</button>
+<!-- Navigazione cartelle con pannello anteprima -->
+<section id="browser" class="screen hidden">
+  <header class="top">
+    <img class="wm small" src="img/wordmark.png" alt="MedioPlayer">
+    <div class="crumb" id="crumb"></div>
+    <div class="clock" id="clock2"></div>
+  </header>
+  <div class="bwrap">
+    <div id="grid" class="vscroll"></div>
+    <aside id="preview">
+      <div class="pv-media">
+        <img id="pvImg" alt="">
+        <video id="pvVideo" muted playsinline></video>
+        <div id="pvIcon"></div>
+        <div id="pvTag">ANTEPRIMA</div>
       </div>
+      <h2 id="pvTitle"></h2>
+      <div id="pvInfo"></div>
+      <div class="pv-keys">OK riproduci · <b class="k-blue">BLU</b> opzioni · <b class="k-red">ROSSO</b> home</div>
     </aside>
-  </main>
-
-  <!-- Barra controlli stile VLC -->
-  <footer id="controls">
-    <div id="seekrow">
-      <span id="cur">--:--</span>
-      <div id="seek" class="f" data-act="seekbar"><div id="buf"></div><div id="prog"></div><div id="knob"></div></div>
-      <span id="dur">--:--</span>
-    </div>
-    <div id="btnrow">
-      <button class="f big" data-act="playPause" id="ppBtn">▶</button>
-      <button class="f" data-act="prev">⏮</button>
-      <button class="f" data-act="stop">⏹</button>
-      <button class="f" data-act="next">⏭</button>
-      <button class="f" data-act="fullscreen">⛶</button>
-      <button class="f" data-act="togglePlaylist">☰</button>
-      <button class="f" data-act="loop" id="loopBtn">🔁</button>
-      <button class="f" data-act="shuffle" id="shufBtn">🔀</button>
-      <span class="spacer"></span>
-      <button class="f" data-act="mute" id="muteBtn">🔊</button>
-      <div id="vol"><div id="volfill"></div></div>
-      <span id="volpct">100%</span>
-    </div>
-  </footer>
-
-  <!-- Finestra di dialogo / menu -->
-  <div id="dialog" class="hidden">
-    <div class="box">
-      <h3 id="dlgTitle"></h3>
-      <div id="dlgBody"></div>
-    </div>
   </div>
-</div>
+</section>
+
+<!-- Lettore -->
+<section id="player" class="screen hidden">
+  <video id="video" playsinline></video>
+  <img id="photo" class="hidden" alt="">
+  <div id="audioArt" class="hidden"><img id="artImg" alt=""><div id="artTitle"></div><div id="artSub"></div></div>
+  <div id="pTop"><div id="pTitle"></div><div id="pSub"></div></div>
+  <div id="pBottom">
+    <div id="seekrow"><span id="cur">0:00</span><div id="seek" class="f"><div id="buf"></div><div id="prog"></div><div id="knob"></div></div><span id="dur">0:00</span></div>
+    <div id="btnrow"></div>
+  </div>
+</section>
+
+<div id="panel" class="hidden"><div class="pbox"><h3 id="pnTitle"></h3><div id="pnBody" class="vscroll"></div></div></div>
+<div id="osd"></div>
+<div id="spinner" class="hidden"></div>
+
+<script src="js/icons.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
