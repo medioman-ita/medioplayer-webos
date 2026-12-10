@@ -1,15 +1,15 @@
-title: Cone Media Player
+title: MedioPlayer
 iconUri: https://github.com/medioman-ita/cone-media-player/releases/latest/download/icon160.png
 manifestUrl: https://github.com/medioman-ita/cone-media-player/releases/latest/download/com.conemedia.player.manifest.json
 category: multimedia
 pool: main
 description: |
-  Lettore multimediale ispirato a VLC per TV LG webOS.
+  Lettore multimediale per TV LG webOS con interfaccia a schede in stile VLC per TV.
 
-  - Apre file **MKV**, MP4, AVI, TS e audio da chiavetta USB o disco esterno
-  - Stream di rete (HTTP, HLS, DASH) e playlist M3U/PLS
-  - Scelta della traccia audio, sottotitoli SRT/VTT (caricati in automatico se hanno lo stesso nome del video)
-  - Playlist con ripeti/casuale, velocità 0,25x–4x, formato immagine
-  - Controllo completo da telecomando e Magic Remote
+  - Chiavette USB e dischi, con sottotitoli esterni caricati in automatico
+  - Server multimediali: DLNA/UPnP, Jellyfin, Emby, Plex, WebDAV, con ricerca automatica nella rete
+  - Anteprima dei file: copertina, informazioni e anteprima video animata
+  - Flussi di rete (HTTP, HLS, DASH) e playlist M3U/PLS
+  - Ripresa dal punto interrotto, coda, preferiti, tracce audio, sottotitoli con ritardo regolabile
 
-  I codec dipendono dalla TV: l'audio DTS non è supportato sui modelli LG dal 2020 in poi.
+  I formati riproducibili dipendono dai decodificatori della TV.
