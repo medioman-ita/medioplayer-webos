@@ -29,7 +29,6 @@
     <aside id="preview">
       <div class="pv-media">
         <img id="pvImg" alt="">
-        <video id="pvVideo" muted playsinline></video>
         <div id="pvIcon"></div>
         <div id="pvTag">ANTEPRIMA</div>
       </div>
@@ -42,12 +41,12 @@
 
 <!-- Lettore -->
 <section id="player" class="screen hidden">
-  <video id="video" playsinline></video>
+  <video id="video" playsinline tabindex="-1"></video>
   <img id="photo" class="hidden" alt="">
   <div id="audioArt" class="hidden"><img id="artImg" alt=""><div id="artTitle"></div><div id="artSub"></div></div>
   <div id="pTop"><div id="pTitle"></div><div id="pSub"></div></div>
   <div id="pBottom">
-    <div id="seekrow"><span id="cur">0:00</span><div id="seek" class="f"><div id="buf"></div><div id="prog"></div><div id="knob"></div></div><span id="dur">0:00</span></div>
+    <div id="seekrow"><span id="cur">0:00</span><div id="seek" class="f" tabindex="0"><div id="buf"></div><div id="prog"></div><div id="knob"></div></div><span id="dur">0:00</span></div>
     <div id="btnrow"></div>
   </div>
 </section>
