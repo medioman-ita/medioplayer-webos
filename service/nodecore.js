@@ -70,6 +70,9 @@ function startProxy(cb) {
     req.on('close', function () { try { up.abort(); } catch (e) {} });
     up.end();
   });
+  // Node 0.12 (webOS) chiude dopo 2 minuti le connessioni ferme: il lettore della TV
+  // a volte tiene aperta a lungo la connessione dell'audio senza leggere, quindi niente limite
+  proxy.setTimeout(0);
   proxy.on('error', function () { proxy = null; proxyPort = 0; cb(0); });
   proxy.listen(0, '127.0.0.1', function () { proxyPort = proxy.address().port; cb(proxyPort); });
 }
