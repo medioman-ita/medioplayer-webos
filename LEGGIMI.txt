@@ -1,0 +1,17 @@
+MedioPlayer - progetto completo
+===============================
+
+Cartelle
+  tvplayer\      interfaccia (la stessa per TV LG, Windows e Android)
+  service\       servizio per TV LG e funzioni di rete comuni
+  android\       app Android (lettore libVLC)
+  desktop\       app Windows (Electron)
+  uscita\        qui finiscono i file compilati (.apk e .exe)
+
+Compilare
+  COMPILA-ANDROID.bat   crea uscita\MedioPlayer-<versione>.apk
+                        se Java e Android SDK mancano li scarica in strumenti\scaricati
+  COMPILA-WINDOWS.bat   crea uscita\MedioPlayer-Setup-<versione>.exe
+                        se Node.js manca ne scarica una copia portatile
+
+Il numero di versione si cambia in tvplayer\appinfo.json e vale per tutte le versioni.
