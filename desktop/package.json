@@ -1,0 +1,36 @@
+{
+  "name": "medioplayer",
+  "productName": "MedioPlayer",
+  "version": "1.4.1",
+  "description": "Lettore multimediale: file locali, DLNA, Jellyfin, Emby, Plex, WebDAV, flussi di rete",
+  "author": "medioman-ita",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.medioplayer.desktop",
+    "productName": "MedioPlayer",
+    "copyright": "© 2026 medioman-ita",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "app/**/*", "service/**/*"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MedioPlayer",
+      "artifactName": "MedioPlayer-Setup-${version}.exe",
+      "language": "1040",
+      "installerLanguages": ["it_IT"]
+    }
+  }
+}
