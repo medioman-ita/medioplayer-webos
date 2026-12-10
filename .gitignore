@@ -1,3 +1,12 @@
 dist/
 *.ipk
-tvplayer/*.png
+*.jks
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/www/
+desktop/node_modules/
+desktop/dist/
+desktop/app/
+desktop/service/
+desktop/smoke.png
