@@ -1,6 +1,6 @@
 title: MedioPlayer
-iconUri: https://github.com/medioman-ita/cone-media-player/releases/latest/download/icon160.png
-manifestUrl: https://github.com/medioman-ita/cone-media-player/releases/latest/download/com.conemedia.player.manifest.json
+iconUri: https://github.com/medioman-ita/medioplayer-webos/releases/latest/download/icon160.png
+manifestUrl: https://github.com/medioman-ita/medioplayer-webos/releases/latest/download/com.conemedia.player.manifest.json
 category: multimedia
 pool: main
 description: |
