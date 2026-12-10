@@ -114,3 +114,6 @@ video::cue{font-size:48px;background:rgba(0,0,0,.65);color:#fff}
 #spinner{position:absolute;left:930px;top:510px;width:60px;height:60px;border-radius:50%;border:8px solid rgba(255,212,0,.25);border-top-color:#ffd400;z-index:40;-webkit-animation:sp 1s linear infinite;animation:sp 1s linear infinite}
 @-webkit-keyframes sp{to{-webkit-transform:rotate(360deg)}}
 @keyframes sp{to{transform:rotate(360deg)}}
+.card.moving .th{border:4px dashed #ffd400!important;box-shadow:0 0 40px rgba(255,212,0,.8)}
+.card{position:relative}
+.card.moving:before{content:"\25C0   \25B6";position:absolute;top:-38px;left:0;right:0;text-align:center;color:#ffd400;font-size:28px}
