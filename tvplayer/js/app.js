@@ -2,7 +2,7 @@
    ES5 puro, senza librerie: deve funzionare anche sui browser di webOS 3–6. */
 (function () {
   'use strict';
-  var VERSION = '1.4.1';
+  var VERSION = '1.4.2';
   var EP = Element.prototype;
   if (!EP.matches) EP.matches = EP.webkitMatchesSelector || EP.msMatchesSelector;
   if (!EP.closest) EP.closest = function (s) { var e = this; while (e && e.nodeType === 1) { if (e.matches(s)) return e; e = e.parentNode; } return null; };
@@ -756,6 +756,7 @@
   var stalled = false, lastFix = 0;
   function fixAudio(manual) {
     if (!v.getAttribute('src') || !isFinite(v.currentTime)) return;
+    if (!manual && Date.now() - lastFix < 3000) return;
     lastFix = Date.now();
     var t = v.currentTime; try { v.currentTime = Math.max(0, t - 0.5); } catch (e) {}
     if (manual) osd('Audio riallineato');
@@ -769,6 +770,26 @@
     stalled = false;
   });
   v.addEventListener('canplay', function () { spinN = 0; spin(false); });
+
+  // Sorveglianza dell'audio. Alcune TV LG (soprattutto webOS 3) dopo un blocco del caricamento
+  // riprendono il video senza audio e senza segnalare l'evento 'waiting'. Se il tempo resta fermo
+  // per più di 1,5 s e poi riparte, rifaccio il piccolo salto che ripristina l'audio. Se la TV
+  // fornisce il contatore dei byte audio decodificati, uso anche quello per accorgermi dell'audio fermo.
+  var wd = { t: -1, frozen: 0, ab: -1, abT: 0, abInc: 0 };
+  setInterval(function () {
+    if (S.screen !== 'player' || !v.getAttribute('src') || v.paused || v.seeking || v.ended || !S.posReady) { wd.t = -1; wd.frozen = 0; wd.abT = 0; return; }
+    var now = Date.now(), t = v.currentTime;
+    if (wd.t >= 0 && t === wd.t) { if (!wd.frozen) wd.frozen = now; wd.t = t; return; }
+    if (wd.frozen && now - wd.frozen > 1500 && now - lastFix > 8000) { wd.abInc = 0; setTimeout(function () { fixAudio(false); }, 300); }
+    wd.frozen = 0; wd.t = t;
+    var ab = v.webkitAudioDecodedByteCount;
+    if (typeof ab !== 'number' || ab <= 0 || v.muted || v.volume === 0) { wd.abT = 0; return; }
+    if (ab !== wd.ab) { if (wd.ab >= 0 && ab > wd.ab) wd.abInc++; wd.ab = ab; wd.abT = 0; return; }
+    // il contatore deve essere già stato visto crescere più volte, altrimenti la TV non lo aggiorna
+    if (wd.abInc < 4) return;
+    if (!wd.abT) wd.abT = now;
+    else if (now - wd.abT > 3000 && now - lastFix > 8000) { wd.abT = 0; wd.abInc = 0; fixAudio(false); }
+  }, 500);
 
   function updTime() {
     var d = v.duration, c = v.currentTime || 0, p = isFinite(d) && d ? c / d * 100 : 0;
@@ -1104,13 +1125,19 @@
     var c = e.target.closest && e.target.closest('.card');
     e.preventDefault(); if (c) itemOptions(c);
   });
-  // Windows: l'interfaccia a 1920x1080 si adatta alla finestra
+  // L'interfaccia è disegnata a 1920x1080: su Windows si adatta alla finestra e sui televisori
+  // o monitor webOS che danno all'app uno schermo più piccolo (es. 1280x720) si rimpicciolisce
+  function fitScreen() {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (!w || !h) return;
+    if (PLATFORM === 'webos' && Math.abs(w - 1920) < 40 && Math.abs(h - 1080) < 40) { document.body.style.webkitTransform = document.body.style.transform = ''; return; }
+    document.documentElement.classList.add('p-scaled');
+    var sc = Math.min(w / 1920, h / 1080);
+    var tr = 'translate(' + Math.round((w - 1920 * sc) / 2) + 'px,' + Math.round((h - 1080 * sc) / 2) + 'px) scale(' + sc + ')';
+    document.body.style.webkitTransform = tr; document.body.style.transform = tr;
+  }
+  if (PLATFORM === 'desktop' || PLATFORM === 'webos') { window.addEventListener('resize', fitScreen); fitScreen(); }
   if (PLATFORM === 'desktop') {
-    var fit = function () {
-      var sc = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-      document.body.style.transform = 'translate(' + Math.round((window.innerWidth - 1920 * sc) / 2) + 'px,' + Math.round((window.innerHeight - 1080 * sc) / 2) + 'px) scale(' + sc + ')';
-    };
-    window.addEventListener('resize', fit); fit();
     document.addEventListener('mouseover', function (e) { var t = e.target.closest && e.target.closest('.f'); if (t && t !== document.activeElement && $(S.screen).contains(t)) t.focus(); });
     document.addEventListener('dblclick', function (e) { if (S.screen === 'player') luna('fullscreen', {}, function () {}); });
   }
@@ -1125,15 +1152,26 @@
   v.volume = 1;
   startProxy();
   renderHome();
-  setTimeout(function () {
-    var sp = $('splash'); sp.classList.add('out');
-    setTimeout(function () { sp.parentNode && sp.parentNode.removeChild(sp); renderHome(); }, 650);
-  }, 1400);
+  // La schermata iniziale resta finché il logo non è caricato (le TV più vecchie sono lente), al massimo 4 s
+  (function () {
+    var sp = $('splash'), im = $('splashImg'), t0 = Date.now(), done = false;
+    function hide() {
+      if (done) return; done = true;
+      setTimeout(function () { sp.classList.add('out'); if (sp.parentNode) sp.parentNode.removeChild(sp); renderHome(); }, Math.max(0, 1400 - (Date.now() - t0)));
+    }
+    if (!im || im.complete) hide(); else { im.onload = hide; im.onerror = hide; }
+    setTimeout(hide, 4000);
+  })();
   try {
     var lp = window.PalmSystem && JSON.parse(PalmSystem.launchParams || '{}');
     if (lp && lp.target) playList([{ name: nameOf(lp.target), url: lp.target, kind: kindOf(lp.target) }], 0);
   } catch (e) {}
+  // Riapertura dall'elenco app mentre MedioPlayer è in background: webOS (soprattutto la 3.x)
+  // la riporta in primo piano solo se l'app lo chiede con PalmSystem.activate()
+  function bringToFront() { try { if (window.PalmSystem && PalmSystem.activate) PalmSystem.activate(); } catch (e) {} }
   document.addEventListener('webOSRelaunch', function (ev) {
+    bringToFront();
     try { var p = ev.detail || {}; if (p.target) playList([{ name: nameOf(p.target), url: p.target, kind: kindOf(p.target) }], 0); } catch (e) {}
+    setTimeout(function () { if (S.screen === 'player') focusPlayer(); else { var c = document.querySelector('.card'); if (c && (!document.activeElement || document.activeElement === document.body)) c.focus(); } }, 300);
   });
 })();
