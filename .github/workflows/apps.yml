@@ -1,0 +1,62 @@
+name: App Android e Windows
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Compila l'APK
+        env:
+          MP_KEYSTORE_B64: ${{ secrets.MP_KEYSTORE_B64 }}
+          MP_KEYSTORE_PASSWORD: ${{ secrets.MP_KEYSTORE_PASSWORD }}
+        run: gradle -p android assembleRelease --no-daemon --stacktrace
+      - name: Rinomina
+        run: |
+          VER=$(node -p "require('./tvplayer/appinfo.json').version")
+          mkdir -p out && cp android/app/build/outputs/apk/release/app-release.apk out/MedioPlayer-$VER.apk
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: out/*.apk }
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with: { files: out/*.apk }
+
+  windows:
+    runs-on: windows-latest
+    permissions: { contents: write }
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Prepara i file dell'app
+        run: |
+          mkdir -p desktop/app desktop/service
+          cp -r tvplayer/* desktop/app/
+          cp service/nodecore.js service/netlib.js desktop/service/
+          cp service/netlib.js desktop/app/js/netlib.js
+          node -e "const f='desktop/package.json',p=require('./'+f);p.version=require('./tvplayer/appinfo.json').version;require('fs').writeFileSync(f,JSON.stringify(p,null,2))"
+      - name: Installa Electron
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Prova di avvio
+        working-directory: desktop
+        run: npx electron . --smoke-test
+      - name: Crea l'installatore
+        working-directory: desktop
+        run: npx electron-builder --win nsis --publish never
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: "desktop/dist/*.exe" }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-smoke, path: desktop/smoke.png }
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with: { files: "desktop/dist/*.exe" }
