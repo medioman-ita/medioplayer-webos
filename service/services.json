@@ -1,2 +1,2 @@
-{ "id": "com.conemedia.player.service", "description": "File browser per Cone Media Player", "services": [
-  { "name": "com.conemedia.player.service", "description": "Elenca file multimediali" } ] }
+{ "id": "com.conemedia.player.service", "description": "Servizio di MedioPlayer", "services": [
+  { "name": "com.conemedia.player.service", "description": "USB, server multimediali e proxy di rete" } ] }
