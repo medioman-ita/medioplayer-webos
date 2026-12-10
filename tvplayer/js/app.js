@@ -2,7 +2,7 @@
    ES5 puro, senza librerie: deve funzionare anche sui browser di webOS 3–6. */
 (function () {
   'use strict';
-  var VERSION = '1.4.0';
+  var VERSION = '1.4.1';
   var EP = Element.prototype;
   if (!EP.matches) EP.matches = EP.webkitMatchesSelector || EP.msMatchesSelector;
   if (!EP.closest) EP.closest = function (s) { var e = this; while (e && e.nodeType === 1) { if (e.matches(s)) return e; e = e.parentNode; } return null; };
