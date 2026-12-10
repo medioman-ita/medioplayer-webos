@@ -1,4 +1,5 @@
 import java.io.File
+import java.util.Base64
 
 plugins {
     id("com.android.application")
@@ -30,7 +31,7 @@ android {
     // richiederebbero di disinstallare la versione precedente).
     val ksFile = file("release.jks")
     val ksB64 = System.getenv("MP_KEYSTORE_B64")
-    if (!ksB64.isNullOrBlank()) ksFile.writeBytes(java.util.Base64.getMimeDecoder().decode(ksB64))
+    if (!ksB64.isNullOrBlank()) ksFile.writeBytes(Base64.getMimeDecoder().decode(ksB64))
     val hasKey = ksFile.exists() && !System.getenv("MP_KEYSTORE_PASSWORD").isNullOrBlank()
 
     signingConfigs {
