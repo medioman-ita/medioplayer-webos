@@ -9,9 +9,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .screen{position:absolute;top:0;left:0;width:1920px;height:1080px}
 
 /* splash */
-#splash{position:absolute;top:0;left:0;right:0;bottom:0;z-index:50;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;background:#140306;-webkit-transition:opacity .6s;transition:opacity .6s}
-#splash img{height:860px}
-#splash.out{opacity:0}
+#splash{position:absolute;top:0;left:0;right:0;bottom:0;z-index:50;background:#140306;text-align:center}
+#splash img{height:720px;margin-top:180px}
+#splash.out{display:none}
 
 /* header */
 .top{height:150px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:0 80px}
@@ -121,6 +121,8 @@ video::cue{font-size:48px;background:rgba(0,0,0,.65);color:#fff}
 /* ===== Windows: la pagina 1920x1080 viene scalata sulla finestra ===== */
 html.p-desktop{background:#0e0204;overflow:hidden}
 html.p-desktop body{-webkit-transform-origin:0 0;transform-origin:0 0}
+html.p-scaled{overflow:hidden}
+html.p-scaled body{-webkit-transform-origin:0 0;transform-origin:0 0}
 
 /* ===== Android: telefoni e tablet (tocco) ===== */
 html.touch,html.touch body{width:100%;height:100%;overflow:hidden}
@@ -166,7 +168,7 @@ html.touch #pnBody input{font-size:17px;padding:10px 12px}
 html.touch #pnBody .about img{height:260px}
 html.touch #osd{top:auto;bottom:24px;right:12px;left:12px;font-size:16px;padding:10px 14px;text-align:center}
 html.touch #spinner{left:50%;top:50%;margin:-30px 0 0 -30px}
-html.touch #splash img{height:70%}
+html.touch #splash img{height:70%;margin-top:15vh}
 html.touch #pTitle{font-size:20px}
 html.touch #pTop{padding:16px 16px 40px}
 html.touch #pBottom{padding:30px 12px 16px}
