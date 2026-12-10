@@ -62,6 +62,7 @@ android {
 
 // Copia l'interfaccia (la stessa della TV) negli asset dell'app
 val copyWeb by tasks.registering(Copy::class) {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
     from(File(rootDir, "../tvplayer")) { exclude("appinfo.json", "icon*.png", "largeIcon.png") }
     from(File(rootDir, "../service/netlib.js")) { into("js") }
     into(layout.projectDirectory.dir("src/main/assets/www"))
