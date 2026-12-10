@@ -5,20 +5,20 @@
       "id": "com.conemedia.player",
       "title": "MedioPlayer",
       "shortDescription": "Lettore multimediale: USB, DLNA, Jellyfin, Emby, Plex, WebDAV, flussi di rete, con anteprime",
-      "iconUri": "https://github.com/medioman-ita/medioplayer-webos/releases/download/v1.4.0/icon160.png",
+      "iconUri": "https://github.com/medioman-ita/medioplayer-webos/releases/download/v1.4.1/icon160.png",
       "manifestUrl": "https://github.com/medioman-ita/medioplayer-webos/releases/latest/download/com.conemedia.player.manifest.json",
       "category": "multimedia",
       "pool": "main",
       "manifest": {
         "id": "com.conemedia.player",
-        "version": "1.4.0",
+        "version": "1.4.1",
         "type": "web",
         "title": "MedioPlayer",
-        "iconUri": "https://github.com/medioman-ita/medioplayer-webos/releases/download/v1.4.0/icon160.png",
+        "iconUri": "https://github.com/medioman-ita/medioplayer-webos/releases/download/v1.4.1/icon160.png",
         "sourceUrl": "https://github.com/medioman-ita/medioplayer-webos",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/medioman-ita/medioplayer-webos/releases/download/v1.4.0/com.conemedia.player_1.4.0_all.ipk",
-        "ipkHash": { "sha256": "483f17db1f9ff4ed20e01353596de8c730a9910507f3c6adfd54ba8eafb23664" }
+        "ipkUrl": "https://github.com/medioman-ita/medioplayer-webos/releases/download/v1.4.1/com.conemedia.player_1.4.1_all.ipk",
+        "ipkHash": { "sha256": "0a660f4193c30369a0a2d1c5a81a309dab4c7bccfbc99b09affb789c641a596a" }
       }
     }
   ]
