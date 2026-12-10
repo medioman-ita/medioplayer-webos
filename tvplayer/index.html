@@ -1,1 +1,62 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>MedioPlayer</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="splash"><img id="splashImg" src="img/splash.jpg" alt=""></div>
+
+<!-- Home: righe di schede come VLC per TV -->
+<section id="home" class="screen">
+  <header class="top">
+    <img class="wm" src="img/wordmark.png" alt="MedioPlayer">
+    <div class="clock" id="clock"></div>
+  </header>
+  <div id="rows" class="vscroll"></div>
+</section>
+
+<!-- Navigazione cartelle con pannello anteprima -->
+<section id="browser" class="screen hidden">
+  <header class="top">
+    <img class="wm small" src="img/wordmark.png" alt="MedioPlayer">
+    <div class="crumb" id="crumb"></div>
+    <div class="clock" id="clock2"></div>
+  </header>
+  <div class="bwrap">
+    <div id="grid" class="vscroll"></div>
+    <aside id="preview">
+      <div class="pv-media">
+        <img id="pvImg" alt="">
+        <div id="pvIcon"></div>
+        <div id="pvTag">ANTEPRIMA</div>
+      </div>
+      <h2 id="pvTitle"></h2>
+      <div id="pvInfo"></div>
+      <div class="pv-keys">OK riproduci · <b class="k-blue">BLU</b> opzioni · <b class="k-red">ROSSO</b> home</div>
+    </aside>
+  </div>
+</section>
+
+<!-- Lettore -->
+<section id="player" class="screen hidden">
+  <video id="video" playsinline tabindex="-1"></video>
+  <img id="photo" class="hidden" alt="">
+  <div id="audioArt" class="hidden"><img id="artImg" alt=""><div id="artTitle"></div><div id="artSub"></div></div>
+  <div id="pTop"><div id="pTitle"></div><div id="pSub"></div></div>
+  <div id="pBottom">
+    <div id="seekrow"><span id="cur">0:00</span><div id="seek" class="f" tabindex="0"><div id="buf"></div><div id="prog"></div><div id="knob"></div></div><span id="dur">0:00</span></div>
+    <div id="btnrow"></div>
+  </div>
+</section>
+
+<div id="panel" class="hidden"><div class="pbox"><h3 id="pnTitle"></h3><div id="pnBody" class="vscroll"></div></div></div>
+<div id="osd"></div>
+<div id="spinner" class="hidden"></div>
+
+<script src="js/netlib.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
