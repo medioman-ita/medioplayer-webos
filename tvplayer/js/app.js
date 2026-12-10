@@ -38,19 +38,48 @@
   function trimSlash(u) { return (u || '').replace(/\/+$/, ''); }
   var deviceId = load('devid', null); if (!deviceId) { deviceId = 'mp-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); save('devid', deviceId); }
 
+  /* ================= Piattaforma ================= */
+  // webOS (TV LG), desktop (Windows, Electron) oppure android (WebView con lettore libVLC)
+  var PLATFORM = window.MPAndroid ? 'android' : window.mpDesktop ? 'desktop' : 'webos';
+  var TOUCH = PLATFORM === 'android';
+  document.documentElement.className += ' p-' + PLATFORM + (TOUCH ? ' touch' : '');
+
   /* ================= Stato ================= */
   var S = {
     servers: load('servers', []),      // server salvati: {id,type,name,url,token,userId,auth}
     history: load('history', []),      // {url,title,thumb,kind,pos,dur,ts,subs}
     favs: load('favs', []),
-    settings: load('settings', { preview: true, resume: true }),
+    settings: load('settings', { preview: !TOUCH, resume: true }),
     queue: [], qi: -1, loop: load('loop', 0), shuffle: load('shuf', false),
     stack: [], screen: 'home', proxyPort: 0, subDelay: 0, aspect: 0, sleepT: 0
   };
 
   /* ================= Servizio interno (Luna) ================= */
   var SVC = 'luna://com.conemedia.player.service/', bridges = [];
+  // Android: il codice nativo risponde chiamando window.__mpCb(id, risultato)
+  var nativeCbs = {}, nativeId = 0;
+  window.__mpCb = function (id, res) { var f = nativeCbs[id]; delete nativeCbs[id]; if (f) f(res); };
+  function androidCall(method, params, cb) {
+    var id = String(++nativeId); nativeCbs[id] = cb;
+    try { window.MPAndroid.call(id, method, JSON.stringify(params || {})); }
+    catch (e) { delete nativeCbs[id]; cb({ returnValue: false, errorText: e.message }); }
+  }
+  var androidPrims = {
+    http: function (o, cb) { androidCall('http', o, function (r) { cb(r && r.returnValue ? null : new Error((r && r.errorText) || 'errore di rete'), r); }); },
+    udp: function (o, cb) { androidCall('udp', o, function (r) { cb((r && r.responses) || []); }); }
+  };
+  function nativeCall(method, params, cb, timeoutMs) {
+    var done = false;
+    function fin(r) { if (done) return; done = true; clearTimeout(t); cb(r || { returnValue: false, errorText: 'Risposta vuota' }); }
+    var t = setTimeout(function () { fin({ returnValue: false, errorText: 'Il sistema non risponde' }); }, timeoutMs || 12000);
+    if (PLATFORM === 'desktop') {
+      window.mpDesktop.call(method, params || {}).then(fin, function (e) { fin({ returnValue: false, errorText: String(e && e.message || e) }); });
+    } else if (/^(discover|dlnaBrowse|webdavList)$/.test(method) && window.MPNet) {
+      window.MPNet[method](androidPrims, params || {}, fin);
+    } else androidCall(method, params, fin);
+  }
   function luna(method, params, cb, timeoutMs) {
+    if (PLATFORM !== 'webos') return nativeCall(method, params, cb, timeoutMs);
     if (!window.PalmServiceBridge) return setTimeout(function () { cb({ returnValue: false, errorText: 'Funzione disponibile solo sulla TV' }); }, 0);
     var b = new PalmServiceBridge(), done = false;
     var t = setTimeout(function () { if (!done) { done = true; cb({ returnValue: false, errorText: 'Il servizio interno non risponde' }); } }, timeoutMs || 12000);
@@ -64,6 +93,7 @@
   }
   var keepBridge = null;
   function startProxy() {
+    if (PLATFORM === 'desktop') return luna('serve', {}, function (r) { if (r.port) S.proxyPort = r.port; });
     if (!window.PalmServiceBridge || keepBridge) return;
     keepBridge = new PalmServiceBridge();
     keepBridge.onservicecallback = function (r) { try { var j = JSON.parse(r); if (j.port) S.proxyPort = j.port; } catch (e) {} };
@@ -113,7 +143,10 @@
   SRC.m3uurl = function (node, cb) {
     api('GET', node.url, {}, null, function (err, j, text) { if (err) return cb(err); cb(null, parsePlaylist(text || '', node.url)); });
   };
-  function fileUrl(p) { return 'file://' + p.split('/').map(encodeURIComponent).join('/'); }
+  function fileUrl(p) {
+    if (/^[A-Za-z]:[\\\/]/.test(p)) return 'file:///' + p.replace(/\\/g, '/').split('/').map(function (x, i) { return i ? encodeURIComponent(x) : x; }).join('/');
+    return 'file://' + p.split('/').map(encodeURIComponent).join('/');
+  }
 
   // Rete locale: ricerca automatica + server salvati
   SRC.netroot = function (node, cb) {
@@ -314,7 +347,14 @@
       }));
     }, 20000);
   };
-  function proxied(u, auth) { return S.proxyPort ? 'http://127.0.0.1:' + S.proxyPort + '/p?u=' + encodeURIComponent(u) + (auth ? '&a=' + encodeURIComponent(auth) : '') : u; }
+  function proxied(u, auth) {
+    if (PLATFORM === 'android') {
+      if (!auth) return u;
+      var up = ''; try { up = atob(auth); } catch (e) {}
+      var i = up.indexOf(':');
+      return u.replace(/^(https?:\/\/)/, '$1' + encodeURIComponent(up.slice(0, i)) + ':' + encodeURIComponent(up.slice(i + 1)) + '@');
+    }
+    return S.proxyPort ? 'http://127.0.0.1:' + S.proxyPort + '/p?u=' + encodeURIComponent(u) + (auth ? '&a=' + encodeURIComponent(auth) : '') : u; }
 
   /* ---------- Coda, preferiti, cronologia ---------- */
   SRC.queue = function (node, cb) { cb(null, S.queue.map(function (x, i) { var c = copy(x); c.qIndex = i; if (i === S.qi) c.sub = '▶ in riproduzione'; return c; })); };
@@ -404,7 +444,8 @@
     browse.push({ name: 'Rete locale', icon: 'lan', sub: 'DLNA, Jellyfin, Emby, Plex', node: { src: 'netroot', title: 'Rete locale' } });
     browse.push({ name: 'Flusso di rete', icon: 'globe', sub: 'URL, HLS, DASH, M3U', action: openStream });
     browse.push({ name: 'Aggiungi server', icon: 'add', sub: 'Jellyfin, Emby, Plex, WebDAV', action: addServerMenu });
-    browse.push({ name: 'Archivio USB', icon: 'usb', sub: 'Chiavette e dischi', node: { src: 'usbroot', title: 'Archivio USB' } });
+    var LOCAL = { webos: ['Archivio USB', 'Chiavette e dischi', 'usb'], desktop: ['Questo PC', 'Dischi e cartelle', 'folder'], android: ['Memoria e USB', 'Telefono, scheda SD, USB', 'usb'] }[PLATFORM];
+    browse.push({ name: LOCAL[0], icon: LOCAL[2], sub: LOCAL[1], node: { src: 'usbroot', title: LOCAL[0] } });
     row('Sfoglia', browse);
     row('Playlist', [
       { name: 'Coda di riproduzione', icon: 'queue', badge: S.queue.length ? String(S.queue.length) : '', sub: S.queue.length ? S.queue.length + ' elementi' : 'Vuota', node: { src: 'queue', title: 'Coda di riproduzione' } },
@@ -412,9 +453,9 @@
     ]);
     row('Altro', [
       { name: 'Impostazioni', icon: 'gear', action: settingsMenu },
-      { name: 'Telecomando', icon: 'help', action: helpPanel },
+    ].concat(TOUCH ? [] : [{ name: PLATFORM === 'desktop' ? 'Tastiera' : 'Telecomando', icon: 'help', action: helpPanel }]).concat([
       { name: 'Informazioni', icon: 'info', action: aboutPanel }
-    ]);
+    ]));
     var all = rows.querySelectorAll('.card'), target = all[0];
     for (var i = 0; i < all.length; i++) if (all[i]._key === keepFocus) target = all[i];
     if (S.screen === 'home' && $('panel').classList.contains('hidden') && target) { target.focus(); ensureVisible(target); }
@@ -579,8 +620,29 @@
     });
     updModes();
   }
+  function androidPlay(i) {
+    var items = S.queue.map(function (x) {
+      var h = histFor(x.url), r = S.settings.resume ? ((h && h.pos) || x.serverResume || 0) : 0;
+      if (h && nearEnd(r, h.dur)) r = 0;
+      return { url: x.url, title: x.name, kind: x.kind, thumb: x.thumb || '', resume: r > 15 ? r : 0, subs: (x.subs || []).map(function (s) { return s.url; }) };
+    });
+    S.qi = i; recordHistory(S.queue[i], items[i].resume);
+    androidCall('play', { items: items, index: i, loop: S.loop, shuffle: S.shuffle }, function (r) {
+      // il lettore restituisce, per ogni elemento visto, la posizione raggiunta
+      (r && r.positions || []).forEach(function (p) {
+        var it = null; S.queue.forEach(function (q) { if (q.url === p.url) it = q; });
+        if (!it) return;
+        recordHistory(it, 0);
+        var h = histFor(p.url); if (!h) return;
+        h.pos = p.ended ? 0 : (p.pos || 0); if (p.dur) h.dur = p.dur;
+      });
+      save('history', S.history);
+      if (S.screen === 'home') renderHome();
+    });
+  }
   function playIndex(i) {
     if (i < 0 || i >= S.queue.length) return;
+    if (PLATFORM === 'android' && S.queue[i].kind !== 'image') return androidPlay(i);
     stopPreview();
     var it = S.queue[i]; S.qi = i; S.subDelay = 0;
     show('player'); showUi(true);
@@ -755,7 +817,7 @@
     api('GET', u, {}, null, function (err, j, text) { if (!err && text) addSubText(text, label); });
   }
   function autoSubs(local) {
-    var dir = local.replace(/\/[^\/]+$/, ''), base = local.replace(/^.*\//, '').replace(/\.[^.]+$/, '').toLowerCase();
+    var dir = local.replace(/[\\\/][^\\\/]+$/, ''), base = local.replace(/^.*[\\\/]/, '').replace(/\.[^.]+$/, '').toLowerCase();
     luna('list', { path: dir }, function (r) {
       if (!r.returnValue) return;
       r.items.forEach(function (x) {
@@ -995,7 +1057,7 @@
         if (pOpen) return closePanel();
         if (S.screen === 'player') { if (!uiHidden() && !v.paused) { $('player').classList.add('idle'); return; } return exitPlayer(); }
         if (S.screen === 'browser') return goBack();
-        if (window.webOS && webOS.platformBack) webOS.platformBack(); else window.close();
+        if (PLATFORM === 'webos') { if (window.webOS && webOS.platformBack) webOS.platformBack(); else window.close(); }
         return;
       case K.RED: if (S.screen === 'player') stopPlayer(); closePanel(); goHome(); break;
       case K.GREEN: if (S.screen === 'player') queuePanel(); else openNode({ src: 'queue', title: 'Coda di riproduzione' }); break;
@@ -1028,6 +1090,30 @@
     }
     e.preventDefault();
   }, true);
+
+  // Chiamato dal tasto Indietro di Android: true se gestito, false per chiudere l'app
+  window.MP_back = function () {
+    if (!$('panel').classList.contains('hidden')) { closePanel(); return true; }
+    if (S.moving) { endMove(); return true; }
+    if (S.screen === 'player') { exitPlayer(); return true; }
+    if (S.screen === 'browser') { goBack(); return true; }
+    return false;
+  };
+  // Tocco: pressione lunga su una scheda = opzioni (come il tasto BLU)
+  document.addEventListener('contextmenu', function (e) {
+    var c = e.target.closest && e.target.closest('.card');
+    e.preventDefault(); if (c) itemOptions(c);
+  });
+  // Windows: l'interfaccia a 1920x1080 si adatta alla finestra
+  if (PLATFORM === 'desktop') {
+    var fit = function () {
+      var sc = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      document.body.style.transform = 'translate(' + Math.round((window.innerWidth - 1920 * sc) / 2) + 'px,' + Math.round((window.innerHeight - 1080 * sc) / 2) + 'px) scale(' + sc + ')';
+    };
+    window.addEventListener('resize', fit); fit();
+    document.addEventListener('mouseover', function (e) { var t = e.target.closest && e.target.closest('.f'); if (t && t !== document.activeElement && $(S.screen).contains(t)) t.focus(); });
+    document.addEventListener('dblclick', function (e) { if (S.screen === 'player') luna('fullscreen', {}, function () {}); });
+  }
 
   /* ================= Avvio ================= */
   function tick() {
