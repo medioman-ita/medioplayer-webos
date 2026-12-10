@@ -5,8 +5,11 @@ android/.gradle/
 android/build/
 android/app/build/
 android/app/src/main/assets/www/
+android/local.properties
 desktop/node_modules/
 desktop/dist/
 desktop/app/
 desktop/service/
 desktop/smoke.png
+strumenti/scaricati/
+uscita/
