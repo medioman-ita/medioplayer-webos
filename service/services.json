@@ -1,2 +1,0 @@
-{ "id": "com.conemedia.player.service", "description": "Servizio di MedioPlayer", "services": [
-  { "name": "com.conemedia.player.service", "description": "USB, server multimediali e proxy di rete" } ] }
