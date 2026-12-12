@@ -4,7 +4,7 @@
   "type": "web",
   "title": "MedioPlayer",
   "appDescription": "Lettore multimediale / Media player: USB, DLNA, Jellyfin, Emby, Plex, WebDAV, IPTV",
-  "iconUri": "https://raw.githubusercontent.com/medioman-ita/MedioPlayer/main/tvplayer/icon160.png",
+  "iconUri": "https://raw.githubusercontent.com/medioman-ita/MedioPlayer/main/repository/icon160.png",
   "sourceUrl": "https://github.com/medioman-ita/MedioPlayer",
   "rootRequired": false,
   "ipkUrl": "https://github.com/medioman-ita/MedioPlayer/releases/download/v1.0/MedioPlayer-1.0-webOS.ipk",
