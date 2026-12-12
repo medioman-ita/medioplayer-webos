@@ -1,24 +1,32 @@
 {
-  "paging": { "page": 1, "count": 1, "maxPage": 1, "itemsTotal": 1 },
+  "paging": {
+    "page": 1,
+    "count": 1,
+    "maxPage": 1,
+    "itemsTotal": 1
+  },
   "packages": [
     {
       "id": "com.conemedia.player",
       "title": "MedioPlayer",
-      "shortDescription": "Lettore multimediale: USB, DLNA, Jellyfin, Emby, Plex, WebDAV, flussi di rete, con anteprime",
-      "iconUri": "https://github.com/medioman-ita/medioplayer-webos/releases/download/v1.4.1/icon160.png",
-      "manifestUrl": "https://github.com/medioman-ita/medioplayer-webos/releases/latest/download/com.conemedia.player.manifest.json",
+      "shortDescription": "Lettore multimediale: USB, DLNA, Jellyfin, Emby, Plex, WebDAV, IP TV, sottotitoli · Media player: USB, DLNA, Jellyfin, Emby, Plex, WebDAV, IPTV, subtitles",
+      "iconUri": "https://raw.githubusercontent.com/medioman-ita/MedioPlayer/main/tvplayer/icon160.png",
+      "manifestUrl": "https://raw.githubusercontent.com/medioman-ita/MedioPlayer/main/repository/com.conemedia.player.manifest.json",
       "category": "multimedia",
       "pool": "main",
       "manifest": {
         "id": "com.conemedia.player",
-        "version": "1.4.1",
+        "version": "1.0.0",
         "type": "web",
         "title": "MedioPlayer",
-        "iconUri": "https://github.com/medioman-ita/medioplayer-webos/releases/download/v1.4.1/icon160.png",
-        "sourceUrl": "https://github.com/medioman-ita/medioplayer-webos",
+        "appDescription": "Lettore multimediale / Media player: USB, DLNA, Jellyfin, Emby, Plex, WebDAV, IPTV",
+        "iconUri": "https://raw.githubusercontent.com/medioman-ita/MedioPlayer/main/tvplayer/icon160.png",
+        "sourceUrl": "https://github.com/medioman-ita/MedioPlayer",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/medioman-ita/medioplayer-webos/releases/download/v1.4.1/com.conemedia.player_1.4.1_all.ipk",
-        "ipkHash": { "sha256": "0a660f4193c30369a0a2d1c5a81a309dab4c7bccfbc99b09affb789c641a596a" }
+        "ipkUrl": "https://github.com/medioman-ita/MedioPlayer/releases/download/v1.0/MedioPlayer-1.0-webOS.ipk",
+        "ipkHash": {
+          "sha256": "ec2465e01b66c76d064fe06098fd95071962f4d75507e6229417022f105e6ca6"
+        }
       }
     }
   ]

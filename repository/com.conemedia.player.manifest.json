@@ -1,0 +1,14 @@
+{
+  "id": "com.conemedia.player",
+  "version": "1.0.0",
+  "type": "web",
+  "title": "MedioPlayer",
+  "appDescription": "Lettore multimediale / Media player: USB, DLNA, Jellyfin, Emby, Plex, WebDAV, IPTV",
+  "iconUri": "https://raw.githubusercontent.com/medioman-ita/MedioPlayer/main/tvplayer/icon160.png",
+  "sourceUrl": "https://github.com/medioman-ita/MedioPlayer",
+  "rootRequired": false,
+  "ipkUrl": "https://github.com/medioman-ita/MedioPlayer/releases/download/v1.0/MedioPlayer-1.0-webOS.ipk",
+  "ipkHash": {
+    "sha256": "ec2465e01b66c76d064fe06098fd95071962f4d75507e6229417022f105e6ca6"
+  }
+}
