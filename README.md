@@ -1,4 +1,4 @@
-<p align="center"><img src="tvplayer/img/logo.png" alt="MedioPlayer" width="260"></p>
+<p align="center"><img src="MedioPlayer-logo.png" alt="MedioPlayer" width="300"></p>
 
 <h1 align="center">MedioPlayer</h1>
 
@@ -109,4 +109,4 @@
 Repository: `https://raw.githubusercontent.com/medioman-ita/MedioPlayer/main/repository/apps.json`
 
 © 2026 medioman-ita — Tutti i diritti riservati / All rights reserved. Vedi / See [LICENSE](LICENSE).
-Include / Includes hls.js, mpegts.js (Apache 2.0) e / and FFmpeg (LGPL/GPL, Windows).
+Include / Includes hls.js, mpegts.js (Apache 2.0) e / and FFmpeg (GPL, Windows).
